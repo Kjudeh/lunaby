@@ -29,10 +29,18 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files - .env.example IS committed (no credentials, just key names)
+.env
+.env.local
+.env.development
+.env.staging
+.env.production
 .env*.local
 
 # typescript
 *.tsbuildinfo
 
 app-example
+
+# EAS / Google Play credentials (written at build time, never commit)
+google-play-service-account.json

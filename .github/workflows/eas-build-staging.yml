@@ -1,0 +1,47 @@
+# .github/workflows/eas-build-staging.yml
+#
+# Required GitHub Repository Secrets (Settings > Secrets and variables > Actions):
+#   EXPO_TOKEN — expo.dev > Account Settings > Access Tokens > Create token
+#
+# Triggers on every merge to main and creates internal distribution builds
+# for both iOS and Android in parallel.
+# Builds are available to team members via EAS internal distribution.
+
+name: EAS Build — Staging
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: EAS Staging Build (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    strategy:
+      matrix:
+        platform: [ios, android]
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build staging (${{ matrix.platform }})
+        run: eas build --platform ${{ matrix.platform }} --profile staging --non-interactive

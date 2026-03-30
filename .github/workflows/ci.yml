@@ -1,0 +1,68 @@
+# .github/workflows/ci.yml
+#
+# Required GitHub Repository Secrets (Settings > Secrets and variables > Actions):
+#   None — CI uses public runners with no external service calls.
+#
+# Required status check: add "quality-gate" as a required check in
+#   Settings > Branches > Branch protection rules for `main`.
+# This ensures PRs cannot be merged until this workflow passes.
+#
+# Performance target: < 3 minutes on cache hit.
+# If consistently over 3 minutes, check "Cache hit" in setup-node logs first.
+
+name: CI — Lint, Type Check, Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs for the same PR — keeps runner queue clean
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Cache Expo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.expo
+            .expo
+          key: expo-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            expo-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npx eslint . --ext .ts,.tsx --max-warnings 0
+
+      - name: Jest unit tests
+        run: npx jest --ci --coverage --passWithNoTests
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7

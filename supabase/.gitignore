@@ -1,0 +1,3 @@
+# Supabase local development — exclude Docker volume data
+.branches/
+.temp/

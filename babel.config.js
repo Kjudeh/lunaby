@@ -3,17 +3,18 @@ module.exports = (api) => {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
-      'nativewind/babel',
       [
         'module-resolver',
         {
           alias: {
-            // This needs to be mirrored in tsconfig.json
+            // Mirrored in tsconfig.json "paths": { "@/*": ["src/*"] }
             '@': './src',
           },
         },
       ],
-      require.resolve('expo-router/babel'),
+      // expo-router/babel removed — merged into babel-preset-expo in SDK 50+
+      // react-native-reanimated/plugin MUST be last
+      'react-native-reanimated/plugin',
     ],
   };
 };

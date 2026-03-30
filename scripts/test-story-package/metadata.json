@@ -1,0 +1,13 @@
+{
+  "id": "story_001",
+  "title": {
+    "en": "The Sleepy Little Star",
+    "es": "La Pequeña Estrella"
+  },
+  "duration_seconds": 5,
+  "age_band": "explorer",
+  "mood": "cozy_calm",
+  "languages_available": ["en"],
+  "illustration_count": 1,
+  "version": 1
+}
